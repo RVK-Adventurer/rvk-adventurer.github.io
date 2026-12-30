@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data: https://raw.githubusercontent.com; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
+<title>Gallery Admin</title>
+<link rel="icon" href="../LOGO/FAVICON.png">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<main id="login">
+  <form id="loginForm" class="card" autocomplete="off">
+    <h1>Gallery Admin</h1>
+    <p class="muted">Only someone with your GitHub access key can make changes.</p>
+    <label>Repository <input id="repo" required value="rvk-adventurer/rvk-adventurer.github.io"></label>
+    <div id="savedBox" hidden>
+      <label>Your PIN phrase <input id="pinUnlock" type="password"></label>
+      <button type="button" class="link" id="forget">Forget the saved key on this device</button>
+    </div>
+    <div id="tokenBox">
+      <label>GitHub access key (fine-grained token) <input id="token" type="password" placeholder="github_pat_…"></label>
+      <label class="row"><input type="checkbox" id="remember"> Remember on this device (encrypted)</label>
+      <label id="pinRow" hidden>Create a PIN phrase (8 characters or more) <input id="pinNew" type="password" minlength="8"></label>
+    </div>
+    <button class="primary" type="submit">Sign in</button>
+    <p id="loginError" class="error" role="alert"></p>
+  </form>
+</main>
+
+<div id="app" hidden>
+  <header>
+    <strong>Gallery Admin</strong>
+    <span id="count" class="muted"></span>
+    <span class="spacer"></span>
+    <a href="../" target="_blank" rel="noopener">View site</a>
+    <button id="health">Health check</button>
+    <button id="logout">Sign out</button>
+  </header>
+
+  <div class="toolbar">
+    <label class="btn primary">+ Add photos<input id="files" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden></label>
+    <input id="search" type="search" placeholder="Search caption, alt text or file name">
+    <span class="muted hint">Drag cards to rearrange, or drop new photos anywhere.</span>
+  </div>
+
+  <div id="selbar" class="toolbar" hidden>
+    <span id="selcount"></span>
+    <button id="selTop">Move to top</button>
+    <button id="selEnd">Move to end</button>
+    <button id="selDelete" class="danger">Delete selected</button>
+    <button id="selClear">Clear</button>
+  </div>
+
+  <ul id="grid"></ul>
+
+  <footer id="publishBar">
+    <span id="status" role="status">No changes yet.</span>
+    <progress id="progress" hidden></progress>
+    <span class="spacer"></span>
+    <button id="discard" disabled>Discard</button>
+    <button id="publish" class="primary" disabled>Publish to website</button>
+  </footer>
+</div>
+
+<dialog id="editor">
+  <form id="editForm" method="dialog">
+    <h2 id="editTitle">Edit photo</h2>
+    <div class="edit-grid">
+      <div>
+        <img id="editImg" alt="">
+        <label class="btn" id="replaceLabel">Replace picture<input id="replace" type="file" accept="image/jpeg,image/png,image/webp" hidden></label>
+      </div>
+      <div>
+        <label>Name / caption (shown under the enlarged photo) <input id="fCaption" required></label>
+        <label>Alt text (what is in the picture; used by Google) <textarea id="fAlt" rows="3" required></textarea></label>
+        <small id="altCount" class="muted"></small>
+        <label>Description (optional; for search engines and AI, not shown on the page) <textarea id="fDesc" rows="3"></textarea></label>
+        <label>File name <input id="fName" required></label>
+        <label>Position (1 = first) <input id="fPos" type="number" min="1" required></label>
+        <label class="row" id="origRow" hidden><input type="checkbox" id="fOriginal"> Keep original size and quality</label>
+        <p id="editError" class="error" role="alert"></p>
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" id="editCancel">Cancel</button>
+      <button type="submit" class="primary" id="editSave">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="healthBox">
+  <h2>Health check</h2>
+  <div id="healthBody"></div>
+  <div class="actions"><button id="healthClose">Close</button></div>
+</dialog>
+
+<script src="build.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

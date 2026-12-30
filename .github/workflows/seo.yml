@@ -1,0 +1,38 @@
+name: Update SEO files
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', 'data/**', 'IMAGES/**', 'admin/build.js', 'scripts/**', '.github/workflows/seo.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: seo
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Rebuild page, sitemap and llms files
+        run: LASTMOD=$(TZ=Asia/Kolkata git log -1 --format=%cd --date=format-local:%Y-%m-%d) node scripts/build.js
+      - name: Save changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add index.html sitemap.xml llms.txt llms-full.txt
+          if git diff --cached --quiet; then echo "Already up to date"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Auto-update sitemap, llms and page data"
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || echo "::warning::Could not request a Pages rebuild"
+      - name: Tell Bing and other IndexNow engines
+        continue-on-error: true
+        run: |
+          sleep 120
+          curl -sS -X POST https://api.indexnow.org/indexnow -H 'Content-Type: application/json' \
+            -d '{"host":"rvk-adventurer.github.io","key":"4dd5d62491ab30db8391029ce9e05cbc","keyLocation":"https://rvk-adventurer.github.io/4dd5d62491ab30db8391029ce9e05cbc.txt","urlList":["https://rvk-adventurer.github.io/"]}'
